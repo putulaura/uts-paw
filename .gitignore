@@ -8,3 +8,12 @@ hasil/
 rekap/
 app/src/__rubrik__/
 grader/daftar-kelas.json
+
+# File konfigurasi rahasia
+.env
+backend/.env
+
+# File sementara Python
+.venv/
+__pycache__/
+*.pyc
