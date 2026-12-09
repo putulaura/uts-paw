@@ -17,10 +17,14 @@ export default function Detail() {
     );
   }
 
-  const konfirmasiHapus = () => {
+  const konfirmasiHapus = async () => {
     if (window.confirm(`Hapus "${item.judul}"?`)) {
-      hapus(item.id);
-      navigate("/koleksi");
+      try {
+        await hapus(item.id);
+        navigate("/koleksi");
+      } catch (err) {
+        alert(err.message);
+      }
     }
   };
 

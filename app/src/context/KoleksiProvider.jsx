@@ -1,19 +1,18 @@
 import { useEffect, useState } from "react";
 import { KoleksiContext } from "./koleksiContext.js";
-import useLocalStorage from "../hooks/useLocalStorage.js";
+
+const API = "http://127.0.0.1:8000";
 
 export function KoleksiProvider({ children }) {
-  const [items, setItems] = useLocalStorage("uts-paw-koleksi", null);
-  const [loading, setLoading] = useState(items === null);
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (items !== null) return;
     async function muat() {
       try {
-        const res = await fetch(`${import.meta.env.BASE_URL}data/koleksi.json`);
-        if (!res.ok)
-          throw new Error(`Gagal memuat data (status ${res.status})`);
+        const res = await fetch(`${API}/item`);
+        if (!res.ok) throw new Error("Gagal memuat data resep");
         setItems(await res.json());
       } catch (err) {
         setError(err.message);
@@ -21,18 +20,35 @@ export function KoleksiProvider({ children }) {
         setLoading(false);
       }
     }
-    muat();
-  }, [items, setItems]);
 
-  const tambah = (item) =>
-    setItems((lama) => [...(lama ?? []), { ...item, id: String(Date.now()) }]);
-  const hapus = (id) =>
+    muat();
+  }, []);
+
+  const tambah = async (item) => {
+    const res = await fetch(`${API}/item`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(item),
+    });
+
+    if (!res.ok) throw new Error("Gagal menambahkan resep");
+
+    const data = await res.json();
+    setItems((lama) => [...lama, data]);
+  };
+
+  const hapus = async (id) => {
+    const res = await fetch(`${API}/item/${id}`, {
+      method: "DELETE",
+    });
+
+    if (!res.ok) throw new Error("Gagal menghapus resep");
+
     setItems((lama) => lama.filter((item) => item.id !== id));
+  };
 
   return (
-    <KoleksiContext.Provider
-      value={{ items: items ?? [], loading, error, tambah, hapus }}
-    >
+    <KoleksiContext.Provider value={{ items, loading, error, tambah, hapus }}>
       {children}
     </KoleksiContext.Provider>
   );
