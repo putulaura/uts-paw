@@ -1,3 +1,4 @@
+import asyncio
 import httpx
 import os
 from typing import Literal
@@ -100,6 +101,7 @@ async def tanya_llm(sistem, isi):
 @app.post("/ringkas", response_model=Ringkasan)
 async def ringkas(data: TeksIn):
     if MODE == "tiruan":
+        await asyncio.sleep(5)
         return Ringkasan(
             poin=[
                 "Resep berisi informasi bahan dan cara memasak."
